@@ -5,7 +5,6 @@
 oracleJDK-26/
 node_modules/
 src/aulas/TypeScript/dist/
-/src/aulas/TypeScript/package-lock.json
 
 *.exe
 *.gguf

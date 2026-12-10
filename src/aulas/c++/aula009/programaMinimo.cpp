@@ -6,7 +6,7 @@ não precisa declarar o scanner
 
 int main() é padrão de toda aplicação em C++ (pode ser void main() mas é recomendado usar int main())
 printf("Hello World"); // extensão de C
-    
+
 return 0; // sempre tem que retornar algo
 */
 #include <iostream>
@@ -22,7 +22,7 @@ int main() {
     // Configura o locale para o padrão do sistema (ex.: português do Brasil)
     std::setlocale(LC_ALL, "pt_BR.UTF-8"); // "" padrão do sistema
     std::cout<<"Oi user" << endl;
-    
+
     int idade;
     string nome;
     cout << "Insira seu nome: ";
@@ -75,10 +75,10 @@ int main() {
     else{
         cout << "Tu informou os dados de maneira errada";
     }
-    
+
     int escolha;
     double v1,v2;
-    
+
     cout << "\n\nAtividade 02 - Calculadora" << endl;
     do{
     cout << "\n=======MENU=======" << endl;

@@ -1,17 +1,30 @@
+#include <cstdlib>
 #include <iostream>
-#include <vector>
 #include <string>
-#include "/home/diogospeck/Documents/Prog/LlamaC++/build/llama.cpp/include/llama.h"
+#include <vector>
+
+// llama.cpp é uma dependência externa e não está versionada neste repositório.
+// Baixe em https://github.com/ggerganov/llama.cpp, compile-a e informe o
+// diretório de include ao compilar, ex.:
+//   g++ llamaTest.cpp -I<caminho/para/llama.cpp>/include -L<caminho/para/llama.cpp>/build -lllama
+#include <llama.h>
 
 using namespace std;
 
-int main() {
+int main(int argc, char** argv) {
     // 1. Inicializar o backend global
     llama_backend_init();
 
     // 2. Configurar parâmetros de carregamento
     llama_model_params model_params = llama_model_default_params();
-    const char * model_path = "/home/diogospeck/Documents/Prog/Algoritimos-e-Programacao/src/aulas/c++/qwen3b.gguf";
+    // O modelo .gguf não é versionado (.gitignore). Baixe o Qwen3 em
+    // formato GGUF no Hugging Face e salve como src/aulas/c++/qwen3b.gguf,
+    // ou informe outro caminho como 1º argumento ou na variável de
+    // ambiente LLAMA_MODEL_PATH.
+    const char* model_path = std::getenv("LLAMA_MODEL_PATH");
+    if (model_path == nullptr) {
+        model_path = (argc > 1) ? argv[1] : "../qwen3b.gguf";
+    }
 
     // 3. Carregar o modelo GGUF
     llama_model * model = llama_model_load_from_file(model_path, model_params);
@@ -26,7 +39,7 @@ int main() {
 
     // 5. Criar o contexto de execução
     llama_context_params ctx_params = llama_context_default_params();
-    ctx_params.n_ctx = 2048; 
+    ctx_params.n_ctx = 2048;
     llama_context * ctx = llama_init_from_model(model, ctx_params);
     if (ctx == nullptr) {
         cerr << "Erro: Falha ao criar o contexto de execução." << endl;
@@ -37,14 +50,14 @@ int main() {
 
     // Limpa a tela antes do Input do usuário
     cout << "\033[2J\033[H";
-    
+
     // 6. Entrada de texto
     string prompt;
     cout << "Insira um prompt: ";
     getline(cin, prompt);
 
     if (prompt.empty()) {
-        prompt = "Hello"; 
+        prompt = "Hello";
     }
 
     // 7. Tokenização do Prompt original
@@ -78,7 +91,7 @@ int main() {
         batch.token[i]    = tokens[i];
         batch.pos[i]      = i;
         batch.n_seq_id[i] = 1;
-        batch.seq_id[i][0] = 0; 
+        batch.seq_id[i][0] = 0;
         batch.logits[i]   = (i == n_tokens - 1); // Queremos logits apenas do último token do prompt
     }
     batch.n_tokens = n_tokens;
@@ -98,7 +111,7 @@ int main() {
 
         // Verifica se o modelo decidiu parar (Token de fim de texto / EOS)
         if (llama_vocab_is_eog(vocab, predicted_token)) {
-            break; 
+            break;
         }
 
         // Converte o token gerado em texto real e imprime imediatamente (Streaming)
